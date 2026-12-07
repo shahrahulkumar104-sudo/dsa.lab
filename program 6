@@ -1,0 +1,171 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int data;
+    struct Node *left;
+    struct Node *right;
+};
+
+struct Node *root = NULL;
+struct Node *q[100];
+int front = 0, rear = -1;
+
+struct Node *createNode(int x)
+{
+    struct Node *n = (struct Node *)malloc(sizeof(struct Node));
+
+    if (n == NULL)
+    {
+        printf("Memory Allocation Failed!\n");
+        exit(1);
+    }
+
+    n->data = x;
+    n->left = NULL;
+    n->right = NULL;
+
+    return n;
+}
+
+void createTree()
+{
+    int n, i, x;
+    struct Node *p, *t;
+
+    front = 0;
+    rear = -1;
+    root = NULL;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter element: ");
+        scanf("%d", &x);
+
+        t = createNode(x);
+
+        if (root == NULL)
+        {
+            root = t;
+        }
+        else
+        {
+            p = q[front];
+
+            if (p->left == NULL)
+            {
+                p->left = t;
+            }
+            else
+            {
+                p->right = t;
+                front++;
+            }
+        }
+
+        q[++rear] = t;
+    }
+
+    printf("Tree Created Successfully!\n");
+}
+
+void preorder(struct Node *t)
+{
+    if (t != NULL)
+    {
+        printf("%d ", t->data);
+        preorder(t->left);
+        preorder(t->right);
+    }
+}
+
+void inorder(struct Node *t)
+{
+    if (t != NULL)
+    {
+        inorder(t->left);
+        printf("%d ", t->data);
+        inorder(t->right);
+    }
+}
+
+void postorder(struct Node *t)
+{
+    if (t != NULL)
+    {
+        postorder(t->left);
+        postorder(t->right);
+        printf("%d ", t->data);
+    }
+}
+
+int main()
+{
+    int ch;
+
+    do
+    {
+        printf("\n\n===== BINARY TREE MENU =====");
+        printf("\n1. Create Tree");
+        printf("\n2. Preorder Traversal");
+        printf("\n3. Inorder Traversal");
+        printf("\n4. Postorder Traversal");
+        printf("\n5. Exit");
+        printf("\nEnter your choice: ");
+        scanf("%d", &ch);
+
+        switch (ch)
+        {
+        case 1:
+            createTree();
+            break;
+
+        case 2:
+            if (root == NULL)
+                printf("Tree is Empty!");
+            else
+            {
+                printf("Preorder: ");
+                preorder(root);
+            }
+            printf("\n");
+            break;
+
+        case 3:
+            if (root == NULL)
+                printf("Tree is Empty!");
+            else
+            {
+                printf("Inorder: ");
+                inorder(root);
+            }
+            printf("\n");
+            break;
+
+        case 4:
+            if (root == NULL)
+                printf("Tree is Empty!");
+            else
+            {
+                printf("Postorder: ");
+                postorder(root);
+            }
+            printf("\n");
+            break;
+
+        case 5:
+            printf("Exiting...\n");
+            break;
+
+        default:
+            printf("Invalid Choice!\n");
+        }
+
+    } while (ch != 5);
+
+    return 0;
+}
