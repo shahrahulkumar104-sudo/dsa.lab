@@ -1,0 +1,88 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 5
+
+char queue[MAX][30];
+int front=-1, rear=-1;
+
+void addJob(char job[]) {
+    if(rear==MAX-1)
+        printf("Queue Overflow!\n");
+    else {
+        if(front==-1) front=0;
+        strcpy(queue[++rear],job);
+        printf("%s added.\n",job);
+    }
+}
+
+void processJob() {
+    if(front==-1)
+        printf("Queue Underflow!\n");
+    else {
+        printf("Processing: %s\n",queue[front++]);
+        if(front>rear)
+            front=rear=-1;
+    }
+}
+
+void display() {
+    int i;
+    if(front==-1)
+        printf("Queue is empty!\n");
+    else {
+        for(i=front;i<=rear;i++)
+            printf("%s ",queue[i]);
+        printf("\n");
+    }
+}
+
+void countJobs() {
+    if(front==-1)
+        printf("Jobs waiting: 0\n");
+    else
+        printf("Jobs waiting: %d\n",rear-front+1);
+}
+
+void demo() {
+    int i;
+    char job[30];
+
+    front=rear=-1;
+
+    for(i=1;i<=MAX+2;i++) {
+        sprintf(job,"Job%d",i);
+        addJob(job);
+    }
+
+    for(i=1;i<=MAX+2;i++)
+        processJob();
+}
+
+int main() {
+    int ch;
+    char job[30];
+
+    do {
+        printf("\n1.Add Job\n2.Process Job");
+        printf("\n3.Display\n4.Count Jobs");
+        printf("\n5.Overflow/Underflow\n6.Exit");
+        printf("\nEnter choice: ");
+        scanf("%d",&ch);
+
+        switch(ch) {
+            case 1:
+                printf("Enter job name: ");
+                scanf("%29s",job);
+                addJob(job);
+                break;
+            case 2: processJob(); break;
+            case 3: display(); break;
+            case 4: countJobs(); break;
+            case 5: demo(); break;
+            case 6: printf("Exiting...\n"); break;
+            default: printf("Invalid choice!\n");
+        }
+    } while(ch!=6);
+
+    return 0;
+}
