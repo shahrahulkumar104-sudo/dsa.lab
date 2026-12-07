@@ -1,0 +1,193 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int c, e;
+    struct Node *next;
+};
+
+struct Node *create()
+{
+    struct Node *h = (struct Node *)malloc(sizeof(struct Node));
+
+    if (h == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    h->next = h;
+    return h;
+}
+
+void insert(struct Node *h, int c, int e)
+{
+    struct Node *p = h;
+    struct Node *q = h->next;
+    struct Node *n;
+
+    while (q != h && q->e > e)
+    {
+        p = q;
+        q = q->next;
+    }
+
+    if (q != h && q->e == e)
+    {
+        q->c += c;
+        return;
+    }
+
+    n = (struct Node *)malloc(sizeof(struct Node));
+
+    n->c = c;
+    n->e = e;
+    n->next = q;
+    p->next = n;
+}
+
+void readPoly(struct Node *h)
+{
+    int n, c, e, i;
+
+    printf("Enter number of terms: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter coefficient and exponent: ");
+        scanf("%d %d", &c, &e);
+
+        insert(h, c, e);
+    }
+}
+
+void display(struct Node *h)
+{
+    struct Node *p;
+    int first = 1;
+
+    p = h->next;
+
+    while (p != h)
+    {
+        if (p->c != 0)
+        {
+            if (!first)
+                printf(" + ");
+
+            printf("%dx^%d", p->c, p->e);
+            first = 0;
+        }
+
+        p = p->next;
+    }
+
+    if (first)
+        printf("0");
+
+    printf("\n");
+}
+
+void add(struct Node *a, struct Node *b, struct Node *s)
+{
+    struct Node *p = a->next;
+    struct Node *q = b->next;
+
+    while (p != a && q != b)
+    {
+        if (p->e == q->e)
+        {
+            insert(s, p->c + q->c, p->e);
+            p = p->next;
+            q = q->next;
+        }
+        else if (p->e > q->e)
+        {
+            insert(s, p->c, p->e);
+            p = p->next;
+        }
+        else
+        {
+            insert(s, q->c, q->e);
+            q = q->next;
+        }
+    }
+
+    while (p != a)
+    {
+        insert(s, p->c, p->e);
+        p = p->next;
+    }
+
+    while (q != b)
+    {
+        insert(s, q->c, q->e);
+        q = q->next;
+    }
+}
+
+int main()
+{
+    struct Node *p1 = create();
+    struct Node *p2 = create();
+    struct Node *sum = create();
+
+    int ch;
+
+    do
+    {
+        printf("\n===== POLYNOMIAL MENU =====\n");
+        printf("1. Read Polynomial 1\n");
+        printf("2. Read Polynomial 2\n");
+        printf("3. Display Polynomials\n");
+        printf("4. Add Polynomials\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &ch);
+
+        switch (ch)
+        {
+        case 1:
+            readPoly(p1);
+            break;
+
+        case 2:
+            readPoly(p2);
+            break;
+
+        case 3:
+            printf("\nPOLY1 = ");
+            display(p1);
+
+            printf("POLY2 = ");
+            display(p2);
+            break;
+
+        case 4:
+            sum = create();
+            add(p1, p2, sum);
+
+            printf("\nPOLY1 = ");
+            display(p1);
+
+            printf("POLY2 = ");
+            display(p2);
+
+            printf("SUM = ");
+            display(sum);
+            break;
+
+        case 5:
+            printf("Exiting...\n");
+            break;
+
+        default:
+            printf("Invalid Choice!\n");
+        }
+
+    } while (ch != 5);
+
+    return 0;
+}
